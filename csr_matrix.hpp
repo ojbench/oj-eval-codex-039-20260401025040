@@ -57,15 +57,15 @@ public:
         if (row_ptr.size() != nrows + 1) throw invalid_index();
         if (col_idx.size() != count || values.size() != count) throw invalid_index();
         if (row_ptr.empty()) throw invalid_index();
-        if (row_ptr[row_ptr.size() - 1] != count) throw invalid_index();
-        // basic validation of ranges and non-decreasing row_ptr
-        size_t prev = 0;
+        if (row_ptr[0] != 0) throw invalid_index();
+        if (row_ptr.back() != count) throw invalid_index();
+        // basic validation of ranges and non-decreasing row_ptr within bounds
         for (size_t i = 0; i + 1 < row_ptr.size(); ++i) {
             if (row_ptr[i] > row_ptr[i + 1]) throw invalid_index();
+            if (row_ptr[i] > count) throw invalid_index();
         }
         for (size_t k = 0; k < col_idx.size(); ++k) {
             if (col_idx[k] >= ncols) throw invalid_index();
-            if (k < prev) throw invalid_index();
         }
     }
 
@@ -115,7 +115,6 @@ public:
         size_t end = row_ptr[i + 1];
         for (size_t k = start; k < end; ++k) {
             if (col_idx[k] == j) return values[k];
-            if (col_idx[k] > j) break;
         }
         return T();
     }
@@ -205,4 +204,3 @@ public:
 }
 
 #endif // CSR_MATRIX_HPP
-
